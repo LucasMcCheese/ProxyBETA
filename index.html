@@ -102,14 +102,14 @@
     const message = document.querySelector("#message");
 
     function getDestination(value) {
-      if (/^https?:\/\//i.test(value)) {
-        const url = new URL(value);
-        return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
-      }
-
-      if (/^[a-z][a-z\d+.-]*:/i.test(value) || /\s/.test(value)) return null;
-
       try {
+        if (/^https?:\/\//i.test(value)) {
+          const url = new URL(value);
+          return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
+        }
+
+        if (/^[a-z][a-z\d+.-]*:/i.test(value) || /\s/.test(value)) return null;
+
         const url = new URL(`https://${value}`);
         const isAddress = url.hostname === "localhost"
           || url.hostname.includes(".")
