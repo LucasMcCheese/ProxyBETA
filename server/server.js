@@ -4,6 +4,7 @@ const http = require("node:http");
 const https = require("node:https");
 const express = require("express");
 const Unblocker = require("unblocker");
+const { createNavigationGuard } = require("./navigation-guard");
 const {
   isAllowedTarget,
   isAuthorized,
@@ -57,6 +58,7 @@ const proxyConfig = {
       }
     },
   ],
+  responseMiddleware: [createNavigationGuard("/proxy/")],
 };
 
 const unblocker = new Unblocker(proxyConfig);
