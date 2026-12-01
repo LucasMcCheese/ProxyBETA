@@ -12,17 +12,21 @@ This is not an open relay. Keep the credentials private and only use the proxy f
 
 A Codespace can run the backend from a Chromebook without keeping a home computer on. This is for temporary use, not permanent hosting: the Codespace can stop when idle, uses your GitHub Codespaces monthly quota, and websites see a GitHub cloud IP rather than your home IP. Port 3000 is private, so GitHub sign-in protects access; the extra proxy password is disabled only inside Codespaces. Do not make the forwarded port public.
 
-1. In this repository, select **Code → Codespaces → Create codespace on main**. The included `.devcontainer` installs Node.js 22 and forwards backend port 3000 privately.
-2. In the Codespace terminal, run:
+1. In this repository, select **Code → Codespaces → Create codespace on main**. Wait for setup to finish; the included `.devcontainer` installs Node.js 22 and forwards backend port 3000 privately.
+2. Open the Codespace terminal. If the server is already running there, click inside that terminal and press **Ctrl+C**. Wait until you see a shell prompt again. Commands typed while `npm start` is running will not run as shell commands.
+3. At the shell prompt, run these commands **one line at a time**, waiting for each to finish:
 
    ```sh
+   cd /workspaces/ProxyBETA
+   git pull
    cd server
    npm start
    ```
 
-3. In the Codespace **Ports** tab, find port `3000` and confirm its visibility is **Private**. Copy its forwarded HTTPS address, ending in `.app.github.dev`.
-4. Enter that address in **Your proxy server** on the Pages launcher. Sign in to GitHub in the browser if prompted, then enter a destination website.
-5. To stop, press `Ctrl+C` in the terminal and stop the Codespace from its menu. Restart the server and Codespace when you want to use it again.
+   The last command should print `ProxyBETA listening on port 3000`. Leave it running while you browse. If you see `EADDRINUSE`, another server is still running; stop it with **Ctrl+C** before trying again.
+4. In the Codespace **Ports** tab, find port `3000` and confirm its visibility is **Private**. Copy its forwarded HTTPS address, ending in `.app.github.dev`.
+5. Enter that address in **Your proxy server** on the Pages launcher. Sign in to GitHub in the browser if prompted, then enter a destination website.
+6. To stop, press **Ctrl+C** in the terminal, then stop the Codespace from its menu. Start the server again with `cd /workspaces/ProxyBETA/server` and `npm start` when you want to use it.
 
 If GitHub says you have reached your included Codespaces quota, stop there; do not add a payment method just to continue.
 
