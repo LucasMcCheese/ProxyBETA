@@ -4,8 +4,4 @@ A small browser-based address bar: enter a web address to open it, or type searc
 
 ## Publish with GitHub Pages
 
-1. In the repository, open **Settings → Pages**.
-2. Under **Build and deployment**, choose **GitHub Actions** as the source.
-3. Pushes to `main` deploy the site through the included workflow. The first run may need to be started from the **Actions** tab.
-
-Pages availability and visibility depend on the repository's plan and access settings.
+The included workflow enables GitHub Pages and deploys the site on pushes to `main`. You can also start it manually from the **Actions** tab. Pages availability and visibility depend on the repository's plan and access settings.
