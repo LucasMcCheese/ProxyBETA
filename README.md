@@ -8,7 +8,30 @@ Destination sites see the server's public IP. The server operator and hosting pr
 
 This is not an open relay. Keep the credentials private and only use the proxy for sites you are authorized to access. Some sites may not work correctly because they use anti-proxy protections, DRM, or login flows that cannot be rewritten.
 
-## Option A: Azure App Service (managed hosting)
+## Option A: temporary GitHub Codespace
+
+A Codespace can run the backend from a Chromebook without keeping a home computer on. This is for temporary use, not permanent hosting: the Codespace can stop when idle, uses your GitHub Codespaces monthly quota, and websites see a GitHub cloud IP rather than your home IP. Keep the forwarded port private.
+
+1. In this repository, select **Code → Codespaces → Create codespace on main**. The included `.devcontainer` installs Node.js 22 and forwards backend port 3000 privately.
+2. In the Codespace terminal, run:
+
+   ```sh
+   cd server
+   read -r -p "Proxy username: " PROXY_USERNAME
+   read -r -s -p "Proxy password (at least 24 characters): " PROXY_PASSWORD
+   echo
+   export PROXY_USERNAME PROXY_PASSWORD PORT=3000
+   npm start
+   ```
+
+   Choose a unique password. Do not paste credentials into chat or commit them to the repository.
+3. In the Codespace **Ports** tab, find port `3000` and confirm its visibility is **Private**. Copy its forwarded HTTPS address, ending in `.app.github.dev`.
+4. Enter that address in **Your proxy server** on the Pages launcher. Sign in to GitHub in the browser if prompted, then enter a destination website.
+5. To stop, press `Ctrl+C` in the terminal and stop the Codespace from its menu. Restart the server and Codespace when you want to use it again.
+
+If GitHub says you have reached your included Codespaces quota, stop there; do not add a payment method just to continue.
+
+## Option B: Azure App Service (managed hosting)
 
 This is for the Azure for Students Starter offer, where available. It runs the Node.js backend as a managed web app; it is **not a Linux VPS**. The U.S. Starter offer lists age 13+ and student verification, but offers and terms can change. Check the current offer and have a parent or guardian help review the account and any billing screens. Do not upgrade to a paid plan for this setup.
 
@@ -24,7 +47,7 @@ This is for the Azure for Students Starter offer, where available. It runs the N
 
 Free App Service plans have limits and may sleep or restrict features. The app has an `/healthz` endpoint for checking whether it is running. The App Service's outbound IP addresses can be viewed in its Azure portal properties; sites you visit see an Azure address, not your home address.
 
-## Option B: Linux VPS
+## Option C: Linux VPS
 
 A VPS is a separately billed virtual machine and is not included in GitHub Pages. For someone under 18, a parent or guardian should create and manage the hosting account and review its costs. The original Docker setup is in `docker-compose.yml`; it requires a Linux VPS, a domain pointing to its public IP, and inbound TCP ports 80 and 443. Caddy obtains and renews the HTTPS certificate automatically. Follow these steps on the VPS:
 

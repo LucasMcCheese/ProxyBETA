@@ -1,0 +1,13 @@
+{
+  "name": "ProxyBETA temporary Codespace",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "postCreateCommand": "cd server && npm ci",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "ProxyBETA backend",
+      "onAutoForward": "notify",
+      "visibility": "private"
+    }
+  }
+}
