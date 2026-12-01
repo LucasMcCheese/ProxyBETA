@@ -1,0 +1,100 @@
+"use strict";
+
+const http = require("node:http");
+const https = require("node:https");
+const express = require("express");
+const Unblocker = require("unblocker");
+const {
+  isAllowedTarget,
+  isAuthorized,
+  safeLookup,
+  stripClientIdentityHeaders,
+} = require("./security");
+
+const port = Number(process.env.PORT || 3000);
+const username = process.env.PROXY_USERNAME;
+const password = process.env.PROXY_PASSWORD;
+
+if (!username || username.includes(":") || !password || password.length < 24) {
+  throw new Error("Set PROXY_USERNAME and a PROXY_PASSWORD of at least 24 characters");
+}
+
+const app = express();
+app.disable("x-powered-by");
+app.set("trust proxy", 1);
+
+function authenticate(req, res, next) {
+  if (isAuthorized(req.headers, username, password)) {
+    next();
+    return;
+  }
+
+  res.set("WWW-Authenticate", 'Basic realm="ProxyBETA", charset="UTF-8"');
+  res.status(401).type("text").send("Proxy authentication required");
+}
+
+const httpAgent = new http.Agent({
+  keepAlive: true,
+  lookup: safeLookup,
+  maxSockets: 64,
+});
+const httpsAgent = new https.Agent({
+  keepAlive: true,
+  lookup: safeLookup,
+  maxSockets: 64,
+});
+
+const proxyConfig = {
+  prefix: "/proxy/",
+  httpAgent,
+  httpsAgent,
+  requestMiddleware: [
+    (data) => {
+      stripClientIdentityHeaders(data.headers);
+      if (!isAllowedTarget(data.url)) {
+        data.clientResponse.status(403).type("text").send("This destination is not allowed");
+      }
+    },
+  ],
+};
+
+const unblocker = new Unblocker(proxyConfig);
+const getRealUrl = Unblocker.getRealUrl(proxyConfig);
+
+app.use(authenticate);
+app.get("/healthz", (_req, res) => res.status(200).type("text").send("ok"));
+app.get("/", (_req, res) => {
+  res.status(200).type("text").send("Use the ProxyBETA GitHub Pages launcher to browse.");
+});
+app.use(unblocker);
+app.use((_req, res) => res.status(404).type("text").send("Not found"));
+
+const server = app.listen(port, "0.0.0.0", () => {
+  console.log(`ProxyBETA listening on port ${port}`);
+});
+
+server.on("upgrade", (req, socket, head) => {
+  if (!isAuthorized(req.headers, username, password)) {
+    socket.write(
+      'HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Basic realm="ProxyBETA"\r\nConnection: close\r\n\r\n',
+    );
+    socket.destroy();
+    return;
+  }
+
+  let target;
+  try {
+    target = getRealUrl(req.url);
+  } catch {
+    target = null;
+  }
+
+  if (!isAllowedTarget(target)) {
+    socket.write("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
+    socket.destroy();
+    return;
+  }
+
+  delete req.headers.authorization;
+  unblocker.onUpgrade(req, socket, head);
+});

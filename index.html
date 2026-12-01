@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10131c">
-  <meta name="description" content="Open a website or search the web with DuckDuckGo.">
-  <title>ProxyBETA | Web launcher</title>
+  <meta name="description" content="Browse websites through your private web proxy.">
+  <title>ProxyBETA | Private web proxy</title>
   <style>
     :root {
       color-scheme: dark;
@@ -45,6 +45,9 @@
 
     h1 { margin: 0; font-size: clamp(2rem, 8vw, 3.2rem); letter-spacing: -0.05em; }
     .intro { margin: 14px 0 30px; color: #b7bfd3; line-height: 1.6; }
+    .proxy-setting { display: grid; gap: 8px; margin-bottom: 14px; }
+    .proxy-setting label { color: #c6cce0; font-size: 0.9rem; font-weight: 600; }
+    .proxy-setting input { width: 100%; }
 
     form { display: flex; gap: 10px; }
 
@@ -88,29 +91,38 @@
   <main>
     <p class="eyebrow">ProxyBETA</p>
     <h1>Where to?</h1>
-    <p class="intro">Enter a website address to open it, or type anything else to search with DuckDuckGo.</p>
+    <p class="intro">Enter a website address to browse it through your private proxy, or type anything else to search with DuckDuckGo.</p>
+    <div class="proxy-setting">
+      <label for="proxy-origin">Your proxy server</label>
+      <input id="proxy-origin" type="url" placeholder="https://proxy.example.com" autocomplete="url" required>
+    </div>
     <form id="launcher" role="search">
       <input id="query" name="q" type="text" placeholder="A website or a search…" aria-label="Website or search terms" autocomplete="off" autofocus>
       <button type="submit">Go</button>
     </form>
     <p id="message" role="status" aria-live="polite"></p>
-    <p class="hint">Try <strong>example.com</strong> or search for anything.</p>
+    <p class="hint">The proxy server fetches the page, so sites see its IP address. Use only a server you control and trust.</p>
   </main>
   <script>
     const form = document.querySelector("#launcher");
     const input = document.querySelector("#query");
+    const proxyInput = document.querySelector("#proxy-origin");
     const message = document.querySelector("#message");
+
+    proxyInput.value = localStorage.getItem("proxyOrigin") ?? "";
 
     function getDestination(value) {
       try {
         if (/^https?:\/\//i.test(value)) {
           const url = new URL(value);
+          if (url.username || url.password) return null;
           return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
         }
 
         if (/^[a-z][a-z\d+.-]*:/i.test(value) || /\s/.test(value)) return null;
 
         const url = new URL(`https://${value}`);
+        if (url.username || url.password) return null;
         const isAddress = url.hostname === "localhost"
           || url.hostname.includes(".")
           || /^\[?[\da-f:.]+\]?$/i.test(url.hostname);
@@ -120,10 +132,43 @@
       }
     }
 
+    function getProxyOrigin(value) {
+      try {
+        const url = new URL(value.trim());
+        const isLocalDevelopment = url.hostname === "localhost" && url.protocol === "http:";
+        if ((!isLocalDevelopment && url.protocol !== "https:")
+          || url.username
+          || url.password
+          || url.pathname !== "/"
+          || url.search
+          || url.hash) return null;
+        return url.origin;
+      } catch {
+        return null;
+      }
+    }
+
+    proxyInput.addEventListener("change", () => {
+      const proxyOrigin = getProxyOrigin(proxyInput.value);
+      if (proxyOrigin) {
+        proxyInput.value = proxyOrigin;
+        localStorage.setItem("proxyOrigin", proxyOrigin);
+      } else {
+        localStorage.removeItem("proxyOrigin");
+      }
+    });
+
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       const value = input.value.trim();
       message.textContent = "";
+
+      const proxyOrigin = getProxyOrigin(proxyInput.value);
+      if (!proxyOrigin) {
+        message.textContent = "Enter your proxy server's HTTPS address first.";
+        proxyInput.focus();
+        return;
+      }
 
       if (!value) {
         message.textContent = "Enter a website address or search terms.";
@@ -132,7 +177,9 @@
       }
 
       const destination = getDestination(value);
-      window.location.assign(destination ?? `https://duckduckgo.com/?q=${encodeURIComponent(value)}`);
+      const target = destination ?? `https://duckduckgo.com/?q=${encodeURIComponent(value)}`;
+      localStorage.setItem("proxyOrigin", proxyOrigin);
+      window.location.assign(`${proxyOrigin}/proxy/${target}`);
     });
   </script>
 </body>

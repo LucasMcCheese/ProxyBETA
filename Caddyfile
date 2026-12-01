@@ -1,0 +1,4 @@
+{$PROXY_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy proxy:3000
+}

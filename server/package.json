@@ -1,0 +1,23 @@
+{
+  "name": "proxybeta-private-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Authenticated web proxy backend for ProxyBETA",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "overrides": {
+    "cookie": "0.7.2",
+    "send": "0.19.1"
+  },
+  "dependencies": {
+    "express": "4.22.3",
+    "ipaddr.js": "2.2.0",
+    "unblocker": "2.3.1"
+  }
+}
