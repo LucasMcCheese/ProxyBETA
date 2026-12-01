@@ -14,7 +14,7 @@ A Codespace can run the backend from a Chromebook without keeping a home compute
 
 1. In this repository, select **Code → Codespaces → Create codespace on main**. Wait for setup to finish; the included `.devcontainer` installs Node.js 22 and forwards backend port 3000 privately.
 2. Open the Codespace terminal. If the server is already running there, click inside that terminal and press **Ctrl+C**. Wait until you see a shell prompt again. Commands typed while `npm start` is running will not run as shell commands.
-3. At the shell prompt, run these commands **one line at a time**, waiting for each to finish:
+3. At the shell prompt, paste this whole block and press **Enter**:
 
    ```sh
    cd /workspaces/ProxyBETA
