@@ -4,4 +4,4 @@ A small browser-based address bar: enter a web address to open it, or type searc
 
 ## Publish with GitHub Pages
 
-The included workflow enables GitHub Pages and deploys the site on pushes to `main`. You can also start it manually from the **Actions** tab. Pages availability and visibility depend on the repository's plan and access settings.
+In **Settings → Pages**, choose **GitHub Actions** as the source. The workflow deploys on pushes to `main` and can be started manually from the **Actions** tab. The first deployment may require a repository owner to enable Pages; availability and visibility depend on the repository's plan and access settings.
