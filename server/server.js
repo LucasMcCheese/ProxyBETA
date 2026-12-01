@@ -9,13 +9,14 @@ const {
   isAuthorized,
   safeLookup,
   stripClientIdentityHeaders,
+  usesBasicAuth,
 } = require("./security");
 
 const port = Number(process.env.PORT || 3000);
 const username = process.env.PROXY_USERNAME;
 const password = process.env.PROXY_PASSWORD;
 
-if (!username || username.includes(":") || !password || password.length < 24) {
+if (usesBasicAuth() && (!username || username.includes(":") || !password || password.length < 24)) {
   throw new Error("Set PROXY_USERNAME and a PROXY_PASSWORD of at least 24 characters");
 }
 
@@ -24,7 +25,7 @@ app.disable("x-powered-by");
 app.set("trust proxy", 1);
 
 function authenticate(req, res, next) {
-  if (isAuthorized(req.headers, username, password)) {
+  if (!usesBasicAuth() || isAuthorized(req.headers, username, password)) {
     next();
     return;
   }
@@ -74,7 +75,7 @@ const server = app.listen(port, "0.0.0.0", () => {
 });
 
 server.on("upgrade", (req, socket, head) => {
-  if (!isAuthorized(req.headers, username, password)) {
+  if (usesBasicAuth() && !isAuthorized(req.headers, username, password)) {
     socket.write(
       'HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Basic realm="ProxyBETA"\r\nConnection: close\r\n\r\n',
     );

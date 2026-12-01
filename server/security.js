@@ -91,10 +91,15 @@ function isAuthorized(headers, username, password) {
   return matchesSecret(suppliedUsername, username) && matchesSecret(suppliedPassword, password);
 }
 
+function usesBasicAuth(env = process.env) {
+  return env.CODESPACES !== "true";
+}
+
 module.exports = {
   isAllowedTarget,
   isAuthorized,
   isPublicAddress,
   safeLookup,
   stripClientIdentityHeaders,
+  usesBasicAuth,
 };

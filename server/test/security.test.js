@@ -7,6 +7,7 @@ const {
   isAuthorized,
   isPublicAddress,
   stripClientIdentityHeaders,
+  usesBasicAuth,
 } = require("../security");
 
 test("allows public unicast IP addresses and blocks private or special ranges", () => {
@@ -59,4 +60,10 @@ test("removes proxy credentials and client IP forwarding headers upstream", () =
   stripClientIdentityHeaders(headers);
 
   assert.deepEqual(headers, { accept: "text/html" });
+});
+
+test("skips Basic auth only inside GitHub Codespaces", () => {
+  assert.equal(usesBasicAuth({ CODESPACES: "true" }), false);
+  assert.equal(usesBasicAuth({}), true);
+  assert.equal(usesBasicAuth({ CODESPACES: "false" }), true);
 });
