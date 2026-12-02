@@ -96,16 +96,7 @@ function createNavigationGuard(prefix = "/proxy/") {
         callback();
       },
       flush(callback) {
-        if (!injected) {
-          const bodyIndex = pending.search(/<\/body\s*>/i);
-          if (bodyIndex !== -1) {
-            this.push(pending.slice(0, bodyIndex) + script + pending.slice(bodyIndex));
-          } else {
-            this.push(script + pending);
-          }
-        } else {
-          this.push(pending);
-        }
+        this.push(pending);
         callback();
       },
     }));

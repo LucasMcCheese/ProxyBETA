@@ -53,3 +53,21 @@ test("leaves non-HTML responses untouched", () => {
 
   assert.equal(data.stream, original);
 });
+
+test("does not inject into HTML without a closing head tag", async () => {
+  const guard = createNavigationGuard();
+  const data = {
+    contentType: "text/html",
+    stream: Readable.from(["<html><body>Unusual page markup</body></html>"]),
+  };
+
+  guard(data);
+  const output = await new Promise((resolve, reject) => {
+    const parts = [];
+    data.stream.on("data", (chunk) => parts.push(chunk));
+    data.stream.on("error", reject);
+    data.stream.on("end", () => resolve(Buffer.concat(parts).toString()));
+  });
+
+  assert.equal(output, "<html><body>Unusual page markup</body></html>");
+});
