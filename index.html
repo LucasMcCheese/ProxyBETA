@@ -83,8 +83,22 @@
     #connection-status { min-height: 1.5em; margin: 0 2px; color: #aab4ca; font-size: 0.86rem; }
     #connection-status[data-state="connected"] { color: #9de0b1; }
     #connection-status[data-state="error"] { color: #ffb7b7; }
-    button.secondary { flex: 0 0 auto; padding: 0 14px; border: 1px solid #39425a; background: #22283a; color: #e5eaff; }
-    button.secondary:hover { background: #303952; }
+    .secondary {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      padding: 0 14px;
+      border: 1px solid #39425a;
+      border-radius: 12px;
+      background: #22283a;
+      color: #e5eaff;
+      font: inherit;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .secondary:hover { background: #303952; }
     button:disabled { cursor: wait; opacity: 0.7; }
     .hint { margin: 22px 0 0; color: #8992a8; font-size: 0.86rem; }
 
@@ -105,7 +119,7 @@
       <label for="proxy-origin">Your proxy server</label>
       <div class="proxy-control">
         <input id="proxy-origin" type="url" placeholder="https://proxy.example.com" autocomplete="url" required>
-        <button id="check-connection" class="secondary" type="button">Check connection</button>
+        <a id="check-connection" class="secondary" href="#" target="_blank" rel="noopener noreferrer">Check connection</a>
       </div>
       <p id="connection-status" role="status" aria-live="polite"></p>
     </div>
@@ -168,46 +182,22 @@
       connectionStatus.dataset.state = state;
     }
 
-    async function checkConnection() {
+    function checkConnection(event) {
       const proxyOrigin = getProxyOrigin(proxyInput.value);
       if (!proxyOrigin) {
+        event.preventDefault();
         showConnectionStatus("Enter a valid HTTPS proxy address first.", "error");
         proxyInput.focus();
         return;
       }
 
-      checkButton.disabled = true;
-      showConnectionStatus("Checking proxy connection…", "checking");
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 8000);
-
-      try {
-        const response = await fetch(`${proxyOrigin}/healthz`, {
-          cache: "no-store",
-          signal: controller.signal,
-        });
-        if (!response.ok) {
-          showConnectionStatus(`The server responded with HTTP ${response.status}, but the proxy is not ready.`, "error");
-          return;
-        }
-
-        const result = await response.text();
-        if (result.trim() !== "ok") {
-          showConnectionStatus("The address responded, but it doesn't look like the ProxyBETA backend.", "error");
-          return;
-        }
-
-        localStorage.setItem("proxyOrigin", proxyOrigin);
-        showConnectionStatus("Connected. Keep the Codespace running while you browse.", "connected");
-      } catch {
-        showConnectionStatus(
-          "Couldn't verify it. Check that the Codespace is running and port 3000 is Private. Open the proxy address + /healthz in a new tab; it should show “ok”. If it does, return here and try the site anyway.",
-          "error",
-        );
-      } finally {
-        clearTimeout(timeout);
-        checkButton.disabled = false;
-      }
+      event.preventDefault();
+      checkButton.href = `${proxyOrigin}/healthz`;
+      localStorage.setItem("proxyOrigin", proxyOrigin);
+      showConnectionStatus(
+        "Health check opened in a new tab. If it shows “ok”, the proxy is running. This page can't read a private Codespaces response automatically; return here to browse.",
+        "checking",
+      );
     }
 
     checkButton.addEventListener("click", checkConnection);
