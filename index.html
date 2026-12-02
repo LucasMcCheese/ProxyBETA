@@ -47,7 +47,8 @@
     .intro { margin: 14px 0 30px; color: #b7bfd3; line-height: 1.6; }
     .proxy-setting { display: grid; gap: 8px; margin-bottom: 14px; }
     .proxy-setting label { color: #c6cce0; font-size: 0.9rem; font-weight: 600; }
-    .proxy-setting input { width: 100%; }
+    .proxy-control { display: flex; gap: 10px; }
+    .proxy-control input { min-width: 0; width: 100%; }
 
     form { display: flex; gap: 10px; }
 
@@ -79,9 +80,17 @@
     button:hover { background: #a4b4ff; }
     button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
     #message { min-height: 1.5em; margin: 12px 2px 0; color: #ffb7b7; font-size: 0.9rem; }
+    #connection-status { min-height: 1.5em; margin: 0 2px; color: #aab4ca; font-size: 0.86rem; }
+    #connection-status[data-state="connected"] { color: #9de0b1; }
+    #connection-status[data-state="error"] { color: #ffb7b7; }
+    button.secondary { flex: 0 0 auto; padding: 0 14px; border: 1px solid #39425a; background: #22283a; color: #e5eaff; }
+    button.secondary:hover { background: #303952; }
+    button:disabled { cursor: wait; opacity: 0.7; }
     .hint { margin: 22px 0 0; color: #8992a8; font-size: 0.86rem; }
 
     @media (max-width: 480px) {
+      .proxy-control { flex-direction: column; }
+      .proxy-control button { min-height: 46px; }
       form { flex-direction: column; }
       button { min-height: 50px; }
     }
@@ -94,7 +103,11 @@
     <p class="intro">Enter a website address to browse it through your private proxy, or type anything else to search with DuckDuckGo.</p>
     <div class="proxy-setting">
       <label for="proxy-origin">Your proxy server</label>
-      <input id="proxy-origin" type="url" placeholder="https://proxy.example.com" autocomplete="url" required>
+      <div class="proxy-control">
+        <input id="proxy-origin" type="url" placeholder="https://proxy.example.com" autocomplete="url" required>
+        <button id="check-connection" class="secondary" type="button">Check connection</button>
+      </div>
+      <p id="connection-status" role="status" aria-live="polite"></p>
     </div>
     <form id="launcher" role="search">
       <input id="query" name="q" type="text" placeholder="A website or a search…" aria-label="Website or search terms" autocomplete="off" autofocus>
@@ -108,6 +121,8 @@
     const input = document.querySelector("#query");
     const proxyInput = document.querySelector("#proxy-origin");
     const message = document.querySelector("#message");
+    const checkButton = document.querySelector("#check-connection");
+    const connectionStatus = document.querySelector("#connection-status");
 
     proxyInput.value = localStorage.getItem("proxyOrigin") ?? "";
 
@@ -148,13 +163,64 @@
       }
     }
 
+    function showConnectionStatus(text, state) {
+      connectionStatus.textContent = text;
+      connectionStatus.dataset.state = state;
+    }
+
+    async function checkConnection() {
+      const proxyOrigin = getProxyOrigin(proxyInput.value);
+      if (!proxyOrigin) {
+        showConnectionStatus("Enter a valid HTTPS proxy address first.", "error");
+        proxyInput.focus();
+        return;
+      }
+
+      checkButton.disabled = true;
+      showConnectionStatus("Checking proxy connection…", "checking");
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+
+      try {
+        const response = await fetch(`${proxyOrigin}/healthz`, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!response.ok) {
+          showConnectionStatus(`The server responded with HTTP ${response.status}, but the proxy is not ready.`, "error");
+          return;
+        }
+
+        const result = await response.text();
+        if (result.trim() !== "ok") {
+          showConnectionStatus("The address responded, but it doesn't look like the ProxyBETA backend.", "error");
+          return;
+        }
+
+        localStorage.setItem("proxyOrigin", proxyOrigin);
+        showConnectionStatus("Connected. Keep the Codespace running while you browse.", "connected");
+      } catch {
+        showConnectionStatus(
+          "Couldn't verify it. Check that the Codespace is running and port 3000 is Private. Open the proxy address + /healthz in a new tab; it should show “ok”. If it does, return here and try the site anyway.",
+          "error",
+        );
+      } finally {
+        clearTimeout(timeout);
+        checkButton.disabled = false;
+      }
+    }
+
+    checkButton.addEventListener("click", checkConnection);
+
     proxyInput.addEventListener("change", () => {
       const proxyOrigin = getProxyOrigin(proxyInput.value);
       if (proxyOrigin) {
         proxyInput.value = proxyOrigin;
         localStorage.setItem("proxyOrigin", proxyOrigin);
+        showConnectionStatus("", "");
       } else {
         localStorage.removeItem("proxyOrigin");
+        showConnectionStatus("Enter a valid HTTPS proxy address.", "error");
       }
     });
 
@@ -165,7 +231,7 @@
 
       const proxyOrigin = getProxyOrigin(proxyInput.value);
       if (!proxyOrigin) {
-        message.textContent = "Enter your proxy server's HTTPS address first.";
+        message.textContent = "Enter your proxy server's HTTPS address first, then check the connection.";
         proxyInput.focus();
         return;
       }

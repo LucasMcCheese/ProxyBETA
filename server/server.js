@@ -16,6 +16,7 @@ const {
 const port = Number(process.env.PORT || 3000);
 const username = process.env.PROXY_USERNAME;
 const password = process.env.PROXY_PASSWORD;
+const pagesOrigin = process.env.PAGES_ORIGIN || "https://lucasmcheeseschool.github.io";
 
 if (usesBasicAuth() && (!username || username.includes(":") || !password || password.length < 24)) {
   throw new Error("Set PROXY_USERNAME and a PROXY_PASSWORD of at least 24 characters");
@@ -54,7 +55,9 @@ const proxyConfig = {
     (data) => {
       stripClientIdentityHeaders(data.headers);
       if (!isAllowedTarget(data.url)) {
-        data.clientResponse.status(403).type("text").send("This destination is not allowed");
+        data.clientResponse.status(403).type("text").send(
+          "This destination is not allowed. The proxy supports public websites over HTTP or HTTPS on standard ports only.",
+        );
       }
     },
   ],
@@ -64,13 +67,30 @@ const proxyConfig = {
 const unblocker = new Unblocker(proxyConfig);
 const getRealUrl = Unblocker.getRealUrl(proxyConfig);
 
+app.get("/healthz", (req, res) => {
+  if (req.get("Origin") === pagesOrigin) {
+    res.set("Access-Control-Allow-Origin", pagesOrigin);
+    res.vary("Origin");
+  }
+  res.status(200).type("text").send("ok");
+});
 app.use(authenticate);
-app.get("/healthz", (_req, res) => res.status(200).type("text").send("ok"));
 app.get("/", (_req, res) => {
   res.status(200).type("text").send("Use the ProxyBETA GitHub Pages launcher to browse.");
 });
 app.use(unblocker);
 app.use((_req, res) => res.status(404).type("text").send("Not found"));
+app.use((error, _req, res, next) => {
+  if (res.headersSent) {
+    next(error);
+    return;
+  }
+
+  console.error("Proxy request failed:", error.message);
+  res.status(502).type("text").send(
+    "Proxy could not reach this page. The site may be offline, block proxies, or use features this proxy cannot handle. Check the proxy connection and try another site.",
+  );
+});
 
 const server = app.listen(port, "0.0.0.0", () => {
   console.log(`ProxyBETA listening on port ${port}`);
