@@ -1,0 +1,2 @@
+----v1.0.0----
+The first version with many known bugs, such as some pages not loading right due to the method this proxy uses. We also have a very barebones system where you enter the proxy server and link to enter your site or search, this will be improved later on.
