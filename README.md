@@ -25,8 +25,8 @@ A Codespace can run the backend from a Chromebook without keeping a home compute
 
    The last command should print `ProxyBETA listening on port 3000`. Leave it running while you browse. If you see `EADDRINUSE`, another server is still running; stop it with **Ctrl+C** before trying again.
 4. In the Codespace **Ports** tab, find port `3000` and confirm its visibility is **Private**. Copy its forwarded HTTPS address, ending in `.app.github.dev`.
-5. Enter that address in **Your proxy server** on the Pages launcher and select **Check connection**. This opens `/healthz` in a new tab because the Pages site cannot read a private Codespaces response automatically. If that tab shows `ok`, the proxy is running. Sign in to GitHub if prompted, then return to the launcher.
-6. Enter a destination website. If the connection says **Connected** but a particular site fails, that site may block proxies or use features the proxy cannot support.
+5. Enter that address in **Your proxy server** on the Pages launcher. Sign in to GitHub if prompted, then enter a destination website.
+6. If it does not load, make sure the Codespace is running, `npm start` is still active, and port `3000` is **Private**. You can open the proxy address with `/healthz` at the end in a new tab; it should show `ok`. Some sites may block proxies or use features this proxy cannot support.
 7. To stop, press **Ctrl+C** in the terminal, then stop the Codespace from its menu. Start the server again with `cd /workspaces/ProxyBETA/server` and `npm start` when you want to use it.
 
 If GitHub says you have reached your included Codespaces quota, stop there; do not add a payment method just to continue.
