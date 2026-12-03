@@ -1,7 +1,6 @@
 # Changelog
 
 ![Latest Version](https://img.shields.io/badge/latest-v1.1.0-8299ff?style=flat-square)
-![Keep a Changelog](https://img.shields.io/badge/format-Keep%20a%20Changelog-4ade80?style=flat-square)
 
 All notable changes to **ProxyBETA** are documented here.
 
