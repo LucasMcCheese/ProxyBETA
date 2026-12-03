@@ -317,7 +317,7 @@ const proxyConfig = {
           .filter((part) => {
             if (!part) return false;
             const name = part.split("=")[0].trim();
-            return name !== "proxy_last_origin" && name !== "proxy_adblock";
+            return name !== "proxy_last_origin" && name !== "proxy_adblock" && name !== "proxy_cloak";
           })
           .join("; ");
         if (cleaned) {
@@ -480,7 +480,9 @@ app.get("/_proxybeta/launch", (req, res) => {
   }
 
   const adblockValue = req.query.adblock === "0" ? "0" : "1";
-  res.append("Set-Cookie", `proxy_adblock=${adblockValue}; Path=/; HttpOnly; SameSite=Lax`);
+  const cloakValue = typeof req.query.cloak === "string" ? req.query.cloak : "";
+  res.append("Set-Cookie", `proxy_adblock=${adblockValue}; Path=/; SameSite=Lax`);
+  res.append("Set-Cookie", `proxy_cloak=${encodeURIComponent(cloakValue)}; Path=/; SameSite=Lax`);
   res.redirect(302, `${proxyConfig.prefix}${destination}`);
 });
 
