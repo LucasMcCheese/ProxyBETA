@@ -17,7 +17,7 @@ const {
 const port = Number(process.env.PORT || 3000);
 const username = process.env.PROXY_USERNAME;
 const password = process.env.PROXY_PASSWORD;
-const pagesOrigin = process.env.PAGES_ORIGIN || "https://lucasmcheeseschool.github.io";
+const pagesOrigin = process.env.PAGES_ORIGIN || "https://lucasmccheese.github.io";
 
 if (usesBasicAuth() && (!username || username.includes(":") || !password || password.length < 24)) {
   throw new Error("Set PROXY_USERNAME and a PROXY_PASSWORD of at least 24 characters");
@@ -63,11 +63,113 @@ const proxyConfig = {
       }
     },
   ],
-  responseMiddleware: [createNavigationGuard("/proxy/")],
+  responseMiddleware: [
+    createNavigationGuard("/proxy/"),
+    (data) => {
+      data.headers["referrer-policy"] = "same-origin";
+    },
+  ],
 };
 
 const unblocker = new Unblocker(proxyConfig);
 const getRealUrl = Unblocker.getRealUrl(proxyConfig);
+
+function getProxyOriginFromPath(rawPath) {
+  if (!rawPath || !rawPath.startsWith(proxyConfig.prefix)) {
+    return null;
+  }
+
+  let targetUrl;
+  try {
+    targetUrl = new URL(rawPath.slice(proxyConfig.prefix.length));
+  } catch {
+    return null;
+  }
+
+  if (!isAllowedTarget(targetUrl.href)) {
+    return null;
+  }
+
+  return targetUrl.origin;
+}
+
+function getCookie(req, name) {
+  const raw = req.headers.cookie;
+  if (!raw) {
+    return null;
+  }
+
+  for (const part of raw.split(";")) {
+    const eq = part.indexOf("=");
+    if (eq === -1) {
+      continue;
+    }
+    if (part.slice(0, eq).trim() === name) {
+      try {
+        return decodeURIComponent(part.slice(eq + 1).trim());
+      } catch {
+        return null;
+      }
+    }
+  }
+
+  return null;
+}
+
+function getEscapedTargetOrigin(req) {
+  const forwardedHost = req.get("x-forwarded-host")?.split(",")[0].trim();
+  const expectedHost = proxyConfig.host || forwardedHost || req.get("host");
+  const referer = req.get("referer");
+
+  if (referer) {
+    try {
+      const refererUrl = new URL(referer);
+      if (!expectedHost || refererUrl.host === expectedHost) {
+        const fromReferer = getProxyOriginFromPath(refererUrl.pathname + refererUrl.search);
+        if (fromReferer) {
+          return fromReferer;
+        }
+      }
+    } catch {
+      // Ignore malformed Referer header
+    }
+  }
+
+  const fetchSite = req.get("sec-fetch-site");
+  if (fetchSite === "same-origin" || (!fetchSite && referer)) {
+    const fromCookie = getCookie(req, "proxy_last_origin");
+    if (fromCookie && isAllowedTarget(fromCookie)) {
+      return new URL(fromCookie).origin;
+    }
+  }
+
+  return null;
+}
+
+function tryRecoverEscapedNavigation(req, res) {
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    return false;
+  }
+
+  const targetOrigin = getEscapedTargetOrigin(req);
+  if (!targetOrigin) {
+    return false;
+  }
+
+  let targetUrl;
+  try {
+    targetUrl = new URL(req.originalUrl, targetOrigin);
+  } catch {
+    return false;
+  }
+
+  if (targetUrl.origin !== targetOrigin || !isAllowedTarget(targetUrl.href)) {
+    return false;
+  }
+
+  res.redirect(302, `${proxyConfig.prefix}${targetUrl.href}`);
+  return true;
+}
 
 app.get("/healthz", (req, res) => {
   if (req.get("Origin") === pagesOrigin) {
@@ -77,10 +179,49 @@ app.get("/healthz", (req, res) => {
   res.status(200).type("text").send("ok");
 });
 app.use(authenticate);
-app.get("/", (_req, res) => {
+app.get("/", (req, res) => {
+  if (req.originalUrl !== "/" && tryRecoverEscapedNavigation(req, res)) {
+    return;
+  }
   res.status(200).type("text").send("Use the ProxyBETA GitHub Pages launcher to browse.");
 });
+app.use(proxyConfig.prefix, (req, res, next) => {
+  if (req.method === "GET" && req.get("sec-fetch-dest") === "document") {
+    const origin = getProxyOriginFromPath(req.originalUrl);
+    if (origin) {
+      const origWriteHead = res.writeHead.bind(res);
+      res.writeHead = (statusCode, statusMessage, headers) => {
+        let hdrs = headers;
+        if (typeof statusMessage === "object" && statusMessage !== null) {
+          hdrs = statusMessage;
+        }
+        const cookie = `proxy_last_origin=${encodeURIComponent(origin)}; Path=/; HttpOnly; SameSite=Lax`;
+        if (hdrs && typeof hdrs === "object") {
+          const prev = hdrs["set-cookie"] || hdrs["Set-Cookie"];
+          delete hdrs["Set-Cookie"];
+          hdrs["set-cookie"] = Array.isArray(prev)
+            ? [...prev, cookie]
+            : prev
+              ? [prev, cookie]
+              : [cookie];
+        } else {
+          res.append("Set-Cookie", cookie);
+        }
+        return typeof statusMessage === "object" && statusMessage !== null
+          ? origWriteHead(statusCode, hdrs)
+          : origWriteHead(statusCode, statusMessage, hdrs);
+      };
+    }
+  }
+  next();
+});
 app.use(unblocker);
+app.use((req, res, next) => {
+  if (req.path !== "/favicon.ico" && tryRecoverEscapedNavigation(req, res)) {
+    return;
+  }
+  next();
+});
 app.use((_req, res) => res.status(404).type("text").send("Not found"));
 app.use((error, _req, res, next) => {
   if (res.headersSent) {
