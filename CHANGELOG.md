@@ -2,33 +2,30 @@
 
 All notable changes to this project will be documented in this file.
 
-----------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------
 
-## 1.1.0 - December 3rd, 2026
+## 1.1.0 - December 3rd, 2026 (MAJOR UPDATE)
 ### Added
-- Added Wikipedia.org to the quick links
+- Built-in ad & tracker blocker (`server/adblock.js`) with an ON/OFF toggle switch on the launcher homepage.
+- Live `/healthz` server status indicator and refresh button on the launcher.
+- Custom dark-mode status and error pages for `/healthz`, `/`, `401`, `403`, `404`, and `502`, including a live `Ads Blocked` counter.
+- Homepage quick links (Claude, Amazon, eBay, and Wikipedia) and an "Open in GitHub Codespaces" badge in `README.md`.
 
 ### Changed
-- Replaced ChatGPT in the quick links with Claude, due to ChatGPT being a broken site with our proxy.
+- Removed the extra HTTP Basic password requirement when running inside GitHub Codespaces (access is protected by GitHub private port sign-in).
+- Updated `pagesOrigin` CORS default to `https://lucasmccheese.github.io`.
+- Switched GitHub Pages deployment source to GitHub Actions to eliminate duplicate build failures.
 
 ### Fixed
-- Updated the server code, allowing the user to participate in multiple searches without needing to
-  return to the homepage.
+- Patched upstream `Set-Cookie` serialization and added global async error guards so heavy sites like CNN no longer crash the server.
+- Added fallback recovery for root-relative JavaScript navigations (such as secondary DuckDuckGo searches) so browsing stays inside `/proxy/` without returning to the homepage.
+- Fixed Codespaces `host` resolution (`CODESPACE_NAME` + forwarding domain) and improved handling for complex sites that fail to render through HTML rewriting.
 
-----------------------------------------------------------------------------------------------------------
-
-## 1.0.5 - December 2nd, 2026
-### Added
-- Added quick links to the homepage.
-
-### Changed
-- Removed the password being required when using codespaces in order to create a proxy server.
-
-### Fixed
-- Fixed a bug that happens when complex sites try to load a display that the proxy can't render.
-
-----------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------
 
 ## 1.0.0 - December 1st, 2026
 ### Added
-- Initial public release.
+- **Initial public release** of ProxyBETA.
+- Static GitHub Pages launcher (`index.html`) supporting direct website URLs and automatic DuckDuckGo search fallback.
+- Express + `unblocker` proxy backend (`server/server.js`) with `/healthz` endpoint, HTTP Basic authentication, and WebSocket support.
+- Security & SSRF defenses (`server/security.js`) blocking private/special-use IPs, restricting traffic to HTTP/HT
