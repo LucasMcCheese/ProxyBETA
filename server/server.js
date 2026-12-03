@@ -4,6 +4,26 @@ const http = require("node:http");
 const https = require("node:https");
 const express = require("express");
 const Unblocker = require("unblocker");
+const cookieLib = require("cookie");
+
+const origCookieSerialize = cookieLib.serialize;
+cookieLib.serialize = function safeCookieSerialize(name, val, options) {
+  try {
+    return origCookieSerialize.call(this, name, val, options);
+  } catch {
+    try {
+      const safeName = String(name ?? "").replace(/[^\w.!#$%&'*+\-^`|~]/g, "_") || "cookie";
+      const safeVal = encodeURIComponent(String(val ?? ""));
+      return origCookieSerialize.call(this, safeName, safeVal, {
+        ...options,
+        encode: (v) => v,
+      });
+    } catch {
+      return "";
+    }
+  }
+};
+
 const { getAdblockStats, handleAdblockRequest } = require("./adblock");
 const { getCodespacesProxyHost } = require("./codespaces-host");
 const { createNavigationGuard } = require("./navigation-guard");
@@ -558,6 +578,14 @@ app.use((error, req, res, next) => {
       showRetry: true,
     },
   );
+});
+
+process.on("unhandledRejection", (reason) => {
+  console.error("Unhandled proxy rejection:", reason instanceof Error ? reason.message : reason);
+});
+
+process.on("uncaughtException", (error) => {
+  console.error("Uncaught proxy error:", error.message);
 });
 
 const server = app.listen(port, "0.0.0.0", () => {
