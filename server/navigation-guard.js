@@ -23,13 +23,22 @@ function createGuardScript(prefix) {
   return `<script>(() => {
   const prefix = ${JSON.stringify(prefix)};
 
+  function currentTargetUrl() {
+    if (!location.pathname.startsWith(prefix)) return null;
+
+    try {
+      return new URL(location.pathname.slice(prefix.length) + location.search);
+    } catch {
+      return null;
+    }
+  }
+
   function proxyPath(href) {
     if (!href || href.startsWith(prefix)) return href;
 
     try {
-      const currentTarget = location.pathname.startsWith(prefix)
-        ? location.pathname.slice(prefix.length) + location.search
-        : "";
+      const currentTarget = currentTargetUrl();
+      if (!currentTarget) return href;
       const target = new URL(href, currentTarget);
       if (target.protocol !== "http:" && target.protocol !== "https:") return href;
       if (target.username || target.password) return href;
@@ -50,13 +59,23 @@ function createGuardScript(prefix) {
     if (proxied) link.setAttribute("href", proxied);
   }, true);
 
+  function rewriteFormAction(form, attribute) {
+    const action = form.getAttribute(attribute);
+    const currentTarget = currentTargetUrl();
+    const proxied = proxyPath(action || (currentTarget && currentTarget.href));
+    if (proxied) form.setAttribute(attribute, proxied);
+  }
+
   document.addEventListener("submit", (event) => {
     const form = event.target;
     if (!form || !form.getAttribute) return;
 
-    const action = form.getAttribute("action") || location.pathname.slice(prefix.length) + location.search;
-    const proxied = proxyPath(action);
-    if (proxied) form.setAttribute("action", proxied);
+    rewriteFormAction(form, "action");
+
+    const submitter = event.submitter;
+    if (submitter && submitter.getAttribute && submitter.getAttribute("formaction") !== null) {
+      rewriteFormAction(submitter, "formaction");
+    }
   }, true);
 })();</script>`;
 }
