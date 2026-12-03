@@ -12,6 +12,8 @@ This is not an open relay. Keep the credentials private and only use the proxy f
 
 A Codespace can run the backend from a Chromebook without keeping a home computer on. This is for temporary use, not permanent hosting: the Codespace can stop when idle, uses your GitHub Codespaces monthly quota, and websites see a GitHub cloud IP rather than your home IP. Port 3000 is private, so GitHub sign-in protects access; the extra proxy password is disabled only inside Codespaces. Do not make the forwarded port public.
 
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/LucasMcCheese/ProxyBETA)
+
 1. In this repository, select **Code → Codespaces → Create codespace on main**. Wait for setup to finish; the included `.devcontainer` installs Node.js 22 and forwards backend port 3000 privately.
 2. Open the Codespace terminal. If the server is already running there, click inside that terminal and press **Ctrl+C**. Wait until you see a shell prompt again. Commands typed while `npm start` is running will not run as shell commands.
 3. At the shell prompt, paste this whole block and press **Enter**:
