@@ -3,6 +3,21 @@
 const { Transform } = require("node:stream");
 const Unblocker = require("unblocker");
 
+const CLOAK_PRESETS = {
+  classroom: {
+    title: "Classes",
+    icon: "https://ssl.gstatic.com/classroom/favicon.png",
+  },
+  drive: {
+    title: "My Drive - Google Drive",
+    icon: "https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png",
+  },
+  canvas: {
+    title: "Dashboard",
+    icon: "https://du11hjcvx0uqb.cloudfront.net/dist/images/favicon-e10d657a73.ico",
+  },
+};
+
 function toProxyPath(href, currentTargetUrl, prefix = "/proxy/") {
   if (typeof href !== "string" || !href.trim()) return null;
   if (href.startsWith(prefix)) return href;
@@ -22,6 +37,43 @@ function toProxyPath(href, currentTargetUrl, prefix = "/proxy/") {
 function createGuardScript(prefix) {
   return `<script>(() => {
   const prefix = ${JSON.stringify(prefix)};
+  const presets = ${JSON.stringify(CLOAK_PRESETS)};
+
+  function getCookie(name) {
+    const match = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+    return match ? decodeURIComponent(match[1]) : null;
+  }
+
+  const cloakKey = getCookie("proxy_cloak");
+  const cloak = cloakKey && presets[cloakKey] ? presets[cloakKey] : null;
+
+  if (cloak) {
+    function applyCloak() {
+      if (document.title !== cloak.title) {
+        document.title = cloak.title;
+      }
+
+      let iconLink = document.querySelector('link[rel*="icon"]');
+      if (!iconLink) {
+        iconLink = document.createElement("link");
+        iconLink.rel = "shortcut icon";
+        document.head.appendChild(iconLink);
+      }
+      if (iconLink.href !== cloak.icon) {
+        iconLink.href = cloak.icon;
+      }
+    }
+
+    applyCloak();
+    document.addEventListener("DOMContentLoaded", applyCloak);
+
+    const observer = new MutationObserver(() => applyCloak());
+    observer.observe(document.head || document.documentElement, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+    });
+  }
 
   function currentTargetUrl() {
     if (!location.pathname.startsWith(prefix)) return null;
