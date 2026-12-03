@@ -4,6 +4,7 @@ const http = require("node:http");
 const https = require("node:https");
 const express = require("express");
 const Unblocker = require("unblocker");
+const { getAdblockStats, handleAdblockRequest } = require("./adblock");
 const { getCodespacesProxyHost } = require("./codespaces-host");
 const { createNavigationGuard } = require("./navigation-guard");
 const {
@@ -13,8 +14,6 @@ const {
   stripClientIdentityHeaders,
   usesBasicAuth,
 } = require("./security");
-
-const { getAdblockStats, handleAdblockRequest } = require("./adblock");
 
 const port = Number(process.env.PORT || 3000);
 const username = process.env.PROXY_USERNAME;
@@ -31,7 +30,8 @@ app.disable("x-powered-by");
 app.set("trust proxy", 1);
 
 function wantsHtml(req) {
-  return String(req.get("accept") || "").includes("text/html");
+  const accept = typeof req?.get === "function" ? req.get("accept") : req?.headers?.accept;
+  return String(accept || "").includes("text/html");
 }
 
 function escapeHtml(value) {
@@ -227,6 +227,29 @@ function sendStatusResponse(req, res, statusCode, plainText, pageOptions) {
   res.status(statusCode).type("text").send(plainText);
 }
 
+function getCookie(req, name) {
+  const raw = req?.headers?.cookie;
+  if (!raw) {
+    return null;
+  }
+
+  for (const part of raw.split(";")) {
+    const eq = part.indexOf("=");
+    if (eq === -1) {
+      continue;
+    }
+    if (part.slice(0, eq).trim() === name) {
+      try {
+        return decodeURIComponent(part.slice(eq + 1).trim());
+      } catch {
+        return null;
+      }
+    }
+  }
+
+  return null;
+}
+
 function authenticate(req, res, next) {
   if (!usesBasicAuth() || isAuthorized(req.headers, username, password)) {
     next();
@@ -267,6 +290,23 @@ const proxyConfig = {
   requestMiddleware: [
     (data) => {
       stripClientIdentityHeaders(data.headers);
+      if (data.headers?.cookie) {
+        const cleaned = data.headers.cookie
+          .split(";")
+          .map((part) => part.trim())
+          .filter((part) => {
+            if (!part) return false;
+            const name = part.split("=")[0].trim();
+            return name !== "proxy_last_origin" && name !== "proxy_adblock";
+          })
+          .join("; ");
+        if (cleaned) {
+          data.headers.cookie = cleaned;
+        } else {
+          delete data.headers.cookie;
+        }
+      }
+
       if (!isAllowedTarget(data.url)) {
         sendStatusResponse(
           data.clientRequest,
@@ -285,6 +325,12 @@ const proxyConfig = {
             ],
           },
         );
+        return;
+      }
+
+      const adblockEnabled = getCookie(data.clientRequest, "proxy_adblock") !== "0";
+      if (adblockEnabled) {
+        handleAdblockRequest(data);
       }
     },
   ],
@@ -316,29 +362,6 @@ function getProxyOriginFromPath(rawPath) {
   }
 
   return targetUrl.origin;
-}
-
-function getCookie(req, name) {
-  const raw = req.headers.cookie;
-  if (!raw) {
-    return null;
-  }
-
-  for (const part of raw.split(";")) {
-    const eq = part.indexOf("=");
-    if (eq === -1) {
-      continue;
-    }
-    if (part.slice(0, eq).trim() === name) {
-      try {
-        return decodeURIComponent(part.slice(eq + 1).trim());
-      } catch {
-        return null;
-      }
-    }
-  }
-
-  return null;
 }
 
 function getEscapedTargetOrigin(req) {
@@ -416,11 +439,30 @@ app.get("/healthz", (req, res) => {
       ["Uptime", formatUptime(process.uptime())],
       ["Environment", environmentMode],
       ["Protection", authMode],
+      ["Ads Blocked", `${getAdblockStats().blockedCount} this session`],
     ],
   });
 });
 
 app.use(authenticate);
+
+app.get("/_proxybeta/launch", (req, res) => {
+  const destination = typeof req.query.url === "string" ? req.query.url : "";
+  if (!isAllowedTarget(destination)) {
+    sendStatusResponse(req, res, 403, "This destination is not allowed.", {
+      eyebrow: "ProxyBETA • 403",
+      badge: "Blocked Destination",
+      tone: "warn",
+      title: "That destination isn't allowed",
+      summary: "ProxyBETA only launches public HTTP or HTTPS websites on ports 80 and 443.",
+    });
+    return;
+  }
+
+  const adblockValue = req.query.adblock === "0" ? "0" : "1";
+  res.append("Set-Cookie", `proxy_adblock=${adblockValue}; Path=/; HttpOnly; SameSite=Lax`);
+  res.redirect(302, `${proxyConfig.prefix}${destination}`);
+});
 
 app.get("/", (req, res) => {
   if (req.originalUrl !== "/" && tryRecoverEscapedNavigation(req, res)) {
