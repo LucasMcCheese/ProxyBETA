@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ----------------------------------------------------------------------------------------------------------
 
-## 1.1.0 - December 2nd, 2026
+## 1.1.0 - December 3rd, 2026
 ### Added
 - Added Wikipedia.org to the quick links
 
