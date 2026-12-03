@@ -4,7 +4,7 @@ const http = require("node:http");
 const https = require("node:https");
 const express = require("express");
 const Unblocker = require("unblocker");
-const { normalizeCodespacesHost } = require("./codespaces-host");
+const { getCodespacesProxyHost } = require("./codespaces-host");
 const { createNavigationGuard } = require("./navigation-guard");
 const {
   isAllowedTarget,
@@ -50,6 +50,7 @@ const httpsAgent = new https.Agent({
 
 const proxyConfig = {
   prefix: "/proxy/",
+  host: getCodespacesProxyHost(process.env, port),
   httpAgent,
   httpsAgent,
   requestMiddleware: [
@@ -78,10 +79,6 @@ app.get("/healthz", (req, res) => {
 app.use(authenticate);
 app.get("/", (_req, res) => {
   res.status(200).type("text").send("Use the ProxyBETA GitHub Pages launcher to browse.");
-});
-app.use((req, _res, next) => {
-  normalizeCodespacesHost(req);
-  next();
 });
 app.use(unblocker);
 app.use((_req, res) => res.status(404).type("text").send("Not found"));

@@ -2,29 +2,29 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { normalizeCodespacesHost } = require("../codespaces-host");
+const { getCodespacesProxyHost } = require("../codespaces-host");
 
-test("uses the trusted forwarded hostname for Codespaces proxy redirects", () => {
-  const request = {
-    headers: { host: "localhost:3000" },
-    hostname: "symmetrical-chainsaw.app.github.dev",
-    get: (name) => name === "x-forwarded-host" ? "symmetrical-chainsaw.app.github.dev" : undefined,
-  };
-
-  normalizeCodespacesHost(request, true);
-
-  assert.equal(request.headers.host, "symmetrical-chainsaw.app.github.dev");
+test("builds the forwarded hostname used by Unblocker for Codespaces redirects", () => {
+  assert.equal(
+    getCodespacesProxyHost({
+      CODESPACES: "true",
+      CODESPACE_NAME: "symmetrical-chainsaw-jjpvq6jgppvh5qxw",
+      GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN: "app.github.dev",
+    }, 3000),
+    "symmetrical-chainsaw-jjpvq6jgppvh5qxw-3000.app.github.dev",
+  );
 });
 
-test("preserves the original host outside Codespaces or without a forwarded host", () => {
-  const request = {
-    headers: { host: "localhost:3000" },
-    hostname: "localhost",
-    get: () => undefined,
-  };
-
-  normalizeCodespacesHost(request, false);
-  normalizeCodespacesHost(request, true);
-
-  assert.equal(request.headers.host, "localhost:3000");
+test("leaves Unblocker host detection unchanged outside Codespaces or with invalid configuration", () => {
+  assert.equal(getCodespacesProxyHost({}, 3000), null);
+  assert.equal(getCodespacesProxyHost({
+    CODESPACES: "true",
+    CODESPACE_NAME: "codespace",
+    GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN: "example.com/path",
+  }, 3000), null);
+  assert.equal(getCodespacesProxyHost({
+    CODESPACES: "true",
+    CODESPACE_NAME: "codespace",
+    GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN: "app.github.dev",
+  }, 0), null);
 });
