@@ -77,8 +77,9 @@
       font-size: 0.9rem;
       font-weight: 800;
     }
-    .preset-icon.chatgpt { background: #173a32; color: #b7f4df; }
+    .preset-icon.claude { background: #3a2b20; color: #ffc98f; }
     .preset-icon.amazon { color: #ffbd69; }
+    .preset-icon.wikipedia { color: #d7dbea; }
     .preset-icon.ebay { display: flex; gap: 0; background: transparent; font-size: 1.1rem; letter-spacing: -0.08em; }
     .preset-icon.ebay span:nth-child(1) { color: #e53238; }
     .preset-icon.ebay span:nth-child(2) { color: #0064d2; }
@@ -141,9 +142,9 @@
     <section class="quick-links" aria-labelledby="quick-links-heading">
       <h2 id="quick-links-heading">Quick links</h2>
       <div class="preset-grid">
-        <button class="preset" type="button" data-destination="https://chatgpt.com/">
-          <span class="preset-icon chatgpt" aria-hidden="true">GPT</span>
-          <span>ChatGPT</span>
+        <button class="preset" type="button" data-destination="https://claude.ai/">
+          <span class="preset-icon claude" aria-hidden="true">C</span>
+          <span>Claude</span>
         </button>
         <button class="preset" type="button" data-destination="https://www.amazon.com/">
           <span class="preset-icon amazon" aria-hidden="true">a</span>
@@ -152,6 +153,10 @@
         <button class="preset" type="button" data-destination="https://www.ebay.com/">
           <span class="preset-icon ebay" aria-hidden="true"><span>e</span><span>b</span><span>a</span><span>y</span></span>
           <span>eBay</span>
+        </button>
+        <button class="preset" type="button" data-destination="https://www.wikipedia.org/">
+          <span class="preset-icon wikipedia" aria-hidden="true">W</span>
+          <span>Wikipedia</span>
         </button>
       </div>
     </section>
