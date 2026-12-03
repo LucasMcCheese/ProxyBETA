@@ -14,6 +14,8 @@ const {
   usesBasicAuth,
 } = require("./security");
 
+const { getAdblockStats, handleAdblockRequest } = require("./adblock");
+
 const port = Number(process.env.PORT || 3000);
 const username = process.env.PROXY_USERNAME;
 const password = process.env.PROXY_PASSWORD;
