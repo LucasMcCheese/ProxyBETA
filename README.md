@@ -63,3 +63,11 @@ The backend container listens only inside Docker; Caddy is the only service expo
 ## License note
 
 The backend uses the `unblocker` package, which is licensed under AGPL-3.0. If you let other people use the service, comply with its source-sharing terms.
+
+
+
+
+PROOF OF WORKING:
+<img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/043a29e2-ce16-4f2b-a9a4-f59d8b27d01a" />
+<img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/1e62a3e6-6285-44f2-872b-ec85c9b7d988" />
+<img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/f1d502f1-b119-4a31-8972-bb69ce6122cd" />
