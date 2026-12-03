@@ -91,6 +91,94 @@
     .status-refresh:hover { border-color: #8299ff; background: #202638; color: #fff; }
     .status-refresh[hidden] { display: none; }
 
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      border: 1px solid #39425a;
+      border-radius: 12px;
+      background: #0e111a;
+      cursor: pointer;
+    }
+    .toggle-row:hover { border-color: #556387; }
+    .toggle-text { display: grid; gap: 2px; }
+    .toggle-title { font-size: 0.9rem; font-weight: 600; color: #f5f7ff; }
+    .toggle-sub { font-size: 0.78rem; color: #8992a8; }
+    .switch {
+      position: relative;
+      display: inline-flex;
+      width: 44px;
+      height: 24px;
+      flex: 0 0 44px;
+    }
+    .switch input {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .slider {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: #2b3246;
+      border: 1px solid #39425a;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .slider::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #c6cce0;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+    .switch input:checked + .slider {
+      background: #8299ff;
+      border-color: #8299ff;
+    }
+    .switch input:checked + .slider::after {
+      transform: translateX(20px);
+      background: #10131c;
+    }
+    .switch input:focus-visible + .slider {
+      outline: 3px solid #fff;
+      outline-offset: 2px;
+    }
+
+    .cloak-options {
+      margin: -4px 0 14px;
+      padding: 10px 14px;
+      border: 1px solid #283044;
+      border-radius: 12px;
+      background: #121624;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .cloak-options[hidden] { display: none; }
+    .cloak-label { font-size: 0.82rem; color: #b7bfd3; font-weight: 500; }
+    .cloak-select {
+      background: #0e111a;
+      border: 1px solid #39425a;
+      border-radius: 8px;
+      color: #f5f7ff;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+    .cloak-select:focus { border-color: #8299ff; }
+
     form { display: flex; gap: 10px; }
     .quick-links { margin-top: 26px; }
     .quick-links h2 { margin: 0 0 12px; color: #c6cce0; font-size: 0.95rem; }
@@ -186,6 +274,38 @@
       </div>
       <input id="proxy-origin" type="url" placeholder="https://proxy.example.com" autocomplete="url" required>
     </div>
+
+    <label class="toggle-row" for="adblock-toggle">
+      <span class="toggle-text">
+        <span class="toggle-title">Ad &amp; tracker blocker</span>
+        <span class="toggle-sub">Blocks common ad networks and analytics scripts</span>
+      </span>
+      <span class="switch">
+        <input id="adblock-toggle" type="checkbox" role="switch" checked>
+        <span class="slider" aria-hidden="true"></span>
+      </span>
+    </label>
+
+    <label class="toggle-row" for="cloak-toggle">
+      <span class="toggle-text">
+        <span class="toggle-title">Tab disguise (Cloak mode)</span>
+        <span class="toggle-sub">Masks tab title and icon from Chrome OS history</span>
+      </span>
+      <span class="switch">
+        <input id="cloak-toggle" type="checkbox" role="switch">
+        <span class="slider" aria-hidden="true"></span>
+      </span>
+    </label>
+
+    <div id="cloak-options" class="cloak-options" hidden>
+      <span class="cloak-label">Disguise tab as:</span>
+      <select id="cloak-select" class="cloak-select" aria-label="Tab disguise preset">
+        <option value="classroom" selected>Google Classroom</option>
+        <option value="drive">Google Drive</option>
+        <option value="canvas">Canvas</option>
+      </select>
+    </div>
+
     <form id="launcher" role="search">
       <input id="query" name="q" type="text" placeholder="A website or a search…" aria-label="Website or search terms" autocomplete="off" autofocus>
       <button type="submit">Go</button>
@@ -218,6 +338,10 @@
     const form = document.querySelector("#launcher");
     const input = document.querySelector("#query");
     const proxyInput = document.querySelector("#proxy-origin");
+    const adblockToggle = document.querySelector("#adblock-toggle");
+    const cloakToggle = document.querySelector("#cloak-toggle");
+    const cloakOptions = document.querySelector("#cloak-options");
+    const cloakSelect = document.querySelector("#cloak-select");
     const message = document.querySelector("#message");
     const statusBadge = document.querySelector("#status-badge");
     const statusText = document.querySelector("#status-text");
@@ -227,6 +351,23 @@
     let healthTimer = null;
 
     proxyInput.value = localStorage.getItem("proxyOrigin") ?? "";
+    adblockToggle.checked = (localStorage.getItem("proxyAdblock") ?? "1") !== "0";
+    cloakToggle.checked = localStorage.getItem("proxyCloakEnabled") === "1";
+    cloakSelect.value = localStorage.getItem("proxyCloakPreset") ?? "classroom";
+    cloakOptions.hidden = !cloakToggle.checked;
+
+    adblockToggle.addEventListener("change", () => {
+      localStorage.setItem("proxyAdblock", adblockToggle.checked ? "1" : "0");
+    });
+
+    cloakToggle.addEventListener("change", () => {
+      cloakOptions.hidden = !cloakToggle.checked;
+      localStorage.setItem("proxyCloakEnabled", cloakToggle.checked ? "1" : "0");
+    });
+
+    cloakSelect.addEventListener("change", () => {
+      localStorage.setItem("proxyCloakPreset", cloakSelect.value);
+    });
 
     function setStatus(state, text, linkHref = null) {
       if (!state) {
@@ -333,7 +474,11 @@
 
       message.textContent = "";
       localStorage.setItem("proxyOrigin", proxyOrigin);
-      window.location.assign(`${proxyOrigin}/proxy/${destination}`);
+      const adblockParam = adblockToggle.checked ? "1" : "0";
+      const cloakParam = cloakToggle.checked ? encodeURIComponent(cloakSelect.value) : "";
+      window.location.assign(
+        `${proxyOrigin}/_proxybeta/launch?adblock=${adblockParam}&cloak=${cloakParam}&url=${encodeURIComponent(destination)}`,
+      );
     }
 
     function getDestination(value) {
@@ -413,7 +558,7 @@
       }
 
       const destination = getDestination(value)
-        ?? `https://duckduckgo.com/?q=${encodeURIComponent(value)}`;
+        ?? `https://html.duckduckgo.com/html/?q=${encodeURIComponent(value)}`;
       openThroughProxy(destination);
     });
 
