@@ -466,7 +466,7 @@ app.get("/healthz", (req, res) => {
 
 app.use(authenticate);
 
-app.get(["/_velo/launch", "/_proxybeta/launch"], (req, res) => {
+app.get("/_velo/launch", (req, res) => {
   const destination = typeof req.query.url === "string" ? req.query.url : "";
   if (!isAllowedTarget(destination)) {
     sendStatusResponse(req, res, 403, "This destination is not allowed.", {
