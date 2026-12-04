@@ -535,6 +535,62 @@ app.use(proxyConfig.prefix, (req, res, next) => {
   next();
 });
 
+app.use((req, res, next) => {
+  if (!req.url.startsWith(proxyConfig.prefix) || !req.url.includes("__proxy_cookies_to=")) {
+    next();
+    return;
+  }
+
+  const qIndex = req.url.indexOf("?");
+  if (qIndex === -1) {
+    next();
+    return;
+  }
+
+  const base = req.url.slice(0, qIndex);
+  const rawQuery = req.url.slice(qIndex + 1);
+  const parts = rawQuery.split("&");
+  let encodedTarget = null;
+  const extraParts = [];
+
+  for (const part of parts) {
+    if (encodedTarget === null && part.startsWith("__proxy_cookies_to=")) {
+      encodedTarget = part.slice("__proxy_cookies_to=".length);
+    } else if (part) {
+      extraParts.push(part);
+    }
+  }
+
+  if (encodedTarget === null || extraParts.length === 0) {
+    next();
+    return;
+  }
+
+  try {
+    let target = decodeURIComponent(encodedTarget);
+    for (let i = 0; i < extraParts.length; i += 1) {
+      const part = extraParts[i];
+      if (i === 0 && !part.includes("=") && target.includes("?")) {
+        target += part;
+      } else {
+        const sep = target.includes("?")
+          ? (target.endsWith("?") || target.endsWith("&") ? "" : "&")
+          : "?";
+        target += sep + part;
+      }
+    }
+
+    const parsed = new URL(target);
+    if (isAllowedTarget(parsed.href)) {
+      req.url = `${base}?__proxy_cookies_to=${encodeURIComponent(parsed.href)}`;
+    }
+  } catch {
+    // Leave req.url unchanged if __proxy_cookies_to is malformed
+  }
+
+  next();
+});
+
 app.use(unblocker);
 
 app.use((req, res, next) => {
