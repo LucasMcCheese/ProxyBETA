@@ -16,6 +16,7 @@ All notable changes to **ProxyBETA** are documented here.
 - **Live Server Health Checker:** Added a real-time `/healthz` status indicator and refresh button on the launcher.
 - **Custom Dark-Mode Status & Error Pages:** Replaced plain-text responses with styled ProxyBETA cards for `/healthz`, `/`, `401`, `403`, `404`, and `502`, including a live **Ads Blocked** counter.
 - **Quick Links & Codespaces Badge:** Added homepage quick links (**Claude**, **Amazon**, **eBay**, and **Wikipedia**) plus an **Open in GitHub Codespaces** button in `README.md`.
+- **Tab cloaking** Added a switch in the home menu that allows the user to cloak the tabs they visit, will be improved in the future.
 
 ### Changed
 - **Passwordless Codespaces Mode:** Removed the extra HTTP Basic password requirement inside GitHub Codespaces (access remains protected by GitHub's private port sign-in).
