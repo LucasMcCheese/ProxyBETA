@@ -2,19 +2,19 @@
 
 ![Latest Version](https://img.shields.io/badge/latest-v1.1.0-8299ff?style=flat-square)
 
-All notable changes to **ProxyBETA** are documented here.
+All notable changes to **VELO** are documented here.
 
 ---
 
 ## v1.1.0 — December 3, 2026 *(Major Update)*
 
 > [!TIP]
-> **What's new:** ProxyBETA now has tab cloaking and ad blocker switches in the home page, allowing the user to go full incognito using our proxy.
+> **What's new:** VELO now has tab cloaking and ad blocker switches in the home page, allowing the user to go full incognito using our proxy.
 
 ### Added
 - **Built-in Ad & Tracker Blocker:** Added `server/adblock.js` with an **ON/OFF** toggle switch right on the launcher homepage.
 - **Live Server Health Checker:** Added a real-time `/healthz` status indicator and refresh button on the launcher.
-- **Custom Dark-Mode Status & Error Pages:** Replaced plain-text responses with styled ProxyBETA cards for `/healthz`, `/`, `401`, `403`, `404`, and `502`, including a live **Ads Blocked** counter.
+- **Custom Dark-Mode Status & Error Pages:** Replaced plain-text responses with styled VELO cards for `/healthz`, `/`, `401`, `403`, `404`, and `502`, including a live **Ads Blocked** counter.
 - **Quick Links & Codespaces Badge:** Added homepage quick links (**Claude**, **Amazon**, **eBay**, and **Wikipedia**) plus an **Open in GitHub Codespaces** button in `README.md`.
 - **Tab cloaking** Added a switch in the home menu that allows the user to cloak the tabs they visit, will be improved in the future.
 
@@ -33,7 +33,7 @@ All notable changes to **ProxyBETA** are documented here.
 ## v1.0.0 — December 1, 2026 *(Initial Release)*
 
 ### Added
-- **Initial Public Release:** Launched **ProxyBETA** with a static GitHub Pages frontend (`index.html`) and an Express + `unblocker` backend (`server/server.js`).
+- **Initial Public Release:** Launched **VELO** with a static GitHub Pages frontend (`index.html`) and an Express + `unblocker` backend (`server/server.js`).
 - **Smart Launcher:** Supports direct website URLs and automatic DuckDuckGo search fallback.
 - **Core Backend & WebSockets:** Added `/healthz` endpoint, HTTP Basic authentication, and WebSocket (`upgrade`) proxying.
 - **SSRF & Privacy Protections:** Added `server/security.js` to block private/special-use IP ranges, restrict traffic to HTTP/HTTPS on ports `80`/`443`, and strip client-IP forwarding headers.

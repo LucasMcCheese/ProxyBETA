@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10131c">
   <meta name="description" content="Browse websites through your private web proxy.">
-  <title>ProxyBETA | Private web proxy</title>
+  <title>VELO | Private web proxy</title>
   <style>
     :root {
       color-scheme: dark;
@@ -258,7 +258,7 @@
 </head>
 <body>
   <main>
-    <p class="eyebrow">ProxyBETA</p>
+    <p class="eyebrow">VELO</p>
     <h1>Where to?</h1>
     <p class="intro">Enter a website address to browse it through your private proxy, or type anything else to search with DuckDuckGo.</p>
     <div class="proxy-setting">
@@ -477,7 +477,7 @@
       const adblockParam = adblockToggle.checked ? "1" : "0";
       const cloakParam = cloakToggle.checked ? encodeURIComponent(cloakSelect.value) : "";
       window.location.assign(
-        `${proxyOrigin}/_proxybeta/launch?adblock=${adblockParam}&cloak=${cloakParam}&url=${encodeURIComponent(destination)}`,
+        `${proxyOrigin}/_velo/launch?adblock=${adblockParam}&cloak=${cloakParam}&url=${encodeURIComponent(destination)}`,
       );
     }
 

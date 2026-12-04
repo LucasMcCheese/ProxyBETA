@@ -131,12 +131,12 @@ function handleAdblockRequest(data) {
   const pathname = new URL(data.url).pathname.toLowerCase();
 
   if (dest === "script" || pathname.endsWith(".js") || pathname.endsWith(".mjs")) {
-    data.clientResponse.status(200).type("application/javascript").send("/* blocked by ProxyBETA */");
+    data.clientResponse.status(200).type("application/javascript").send("/* blocked by VELO */");
     return true;
   }
 
   if (dest === "style" || pathname.endsWith(".css")) {
-    data.clientResponse.status(200).type("text/css").send("/* blocked by ProxyBETA */");
+    data.clientResponse.status(200).type("text/css").send("/* blocked by VELO */");
     return true;
   }
 

@@ -39,7 +39,7 @@ const port = Number(process.env.PORT || 3000);
 const username = process.env.PROXY_USERNAME;
 const password = process.env.PROXY_PASSWORD;
 const pagesOrigin = process.env.PAGES_ORIGIN || "https://lucasmccheese.github.io";
-const launcherUrl = process.env.LAUNCHER_URL || `${pagesOrigin}/ProxyBETA/`;
+const launcherUrl = process.env.LAUNCHER_URL || `${pagesOrigin}/VELO/`;
 
 if (usesBasicAuth() && (!username || username.includes(":") || !password || password.length < 24)) {
   throw new Error("Set PROXY_USERNAME and a PROXY_PASSWORD of at least 24 characters");
@@ -109,7 +109,7 @@ function renderStatusPage({
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10131c">
-  <title>${escapeHtml(title)} | ProxyBETA</title>
+  <title>${escapeHtml(title)} | VELO</title>
   <style>
     :root {
       color-scheme: dark;
@@ -231,7 +231,7 @@ function renderStatusPage({
     ${statsHtml}
     ${tipsHtml}
     <div class="actions">
-      <a class="btn btn-primary" href="${safeLauncher}">Open ProxyBETA Launcher</a>
+      <a class="btn btn-primary" href="${safeLauncher}">Open VELO Launcher</a>
       ${retryButton}
     </div>
   </main>
@@ -276,9 +276,9 @@ function authenticate(req, res, next) {
     return;
   }
 
-  res.set("WWW-Authenticate", 'Basic realm="ProxyBETA", charset="UTF-8"');
+  res.set("WWW-Authenticate", 'Basic realm="VELO", charset="UTF-8"');
   sendStatusResponse(req, res, 401, "Proxy authentication required", {
-    eyebrow: "ProxyBETA • 401",
+    eyebrow: "VELO • 401",
     badge: "Auth Required",
     tone: "warn",
     title: "Sign in to use this proxy",
@@ -334,11 +334,11 @@ const proxyConfig = {
           403,
           "This destination is not allowed. The proxy supports public websites over HTTP or HTTPS on standard ports only.",
           {
-            eyebrow: "ProxyBETA • 403",
+            eyebrow: "VELO • 403",
             badge: "Blocked Destination",
             tone: "warn",
             title: "That destination isn't allowed",
-            summary: "For security, ProxyBETA only connects to public websites over HTTP or HTTPS on ports 80 and 443.",
+            summary: "For security, VELO only connects to public websites over HTTP or HTTPS on ports 80 and 443.",
             tips: [
               "Private network, localhost, and internal cloud IP addresses are blocked (SSRF protection).",
               "Make sure the website address starts with https:// or http:// and doesn't use a custom port.",
@@ -449,7 +449,7 @@ app.get("/healthz", (req, res) => {
   const authMode = usesBasicAuth() ? "HTTP Basic Auth" : "Codespaces Private Port";
 
   sendStatusResponse(req, res, 200, "ok", {
-    eyebrow: "ProxyBETA • Health Check",
+    eyebrow: "VELO • Health Check",
     badge: "200 OK — Online",
     tone: "ok",
     title: "Proxy server is online",
@@ -466,15 +466,15 @@ app.get("/healthz", (req, res) => {
 
 app.use(authenticate);
 
-app.get("/_proxybeta/launch", (req, res) => {
+app.get(["/_velo/launch", "/_proxybeta/launch"], (req, res) => {
   const destination = typeof req.query.url === "string" ? req.query.url : "";
   if (!isAllowedTarget(destination)) {
     sendStatusResponse(req, res, 403, "This destination is not allowed.", {
-      eyebrow: "ProxyBETA • 403",
+      eyebrow: "VELO • 403",
       badge: "Blocked Destination",
       tone: "warn",
       title: "That destination isn't allowed",
-      summary: "ProxyBETA only launches public HTTP or HTTPS websites on ports 80 and 443.",
+      summary: "VELO only launches public HTTP or HTTPS websites on ports 80 and 443.",
     });
     return;
   }
@@ -491,12 +491,12 @@ app.get("/", (req, res) => {
     return;
   }
 
-  sendStatusResponse(req, res, 200, "Use the ProxyBETA GitHub Pages launcher to browse.", {
-    eyebrow: "ProxyBETA • Backend",
+  sendStatusResponse(req, res, 200, "Use the VELO GitHub Pages launcher to browse.", {
+    eyebrow: "VELO • Backend",
     badge: "Ready",
     tone: "info",
     title: "Start from the launcher",
-    summary: "This address is your proxy server endpoint. Open the ProxyBETA launcher to pick a site or run a search.",
+    summary: "This address is your proxy server endpoint. Open the VELO launcher to pick a site or run a search.",
     stats: [
       ["Endpoint", proxyConfig.host || req.get("host") || `Port ${port}`],
       ["Protection", usesBasicAuth() ? "HTTP Basic Auth" : "Codespaces Private Port"],
@@ -546,7 +546,7 @@ app.use((req, res, next) => {
 
 app.use((req, res) => {
   sendStatusResponse(req, res, 404, "Not found", {
-    eyebrow: "ProxyBETA • 404",
+    eyebrow: "VELO • 404",
     badge: "Not Found",
     tone: "error",
     title: "Page not found",
@@ -567,7 +567,7 @@ app.use((error, req, res, next) => {
     502,
     "Proxy could not reach this page. The site may be offline, block proxies, or use features this proxy cannot handle. Check the proxy connection and try another site.",
     {
-      eyebrow: "ProxyBETA • 502",
+      eyebrow: "VELO • 502",
       badge: "Upstream Error",
       tone: "error",
       title: "Could not reach that site",
@@ -591,13 +591,13 @@ process.on("uncaughtException", (error) => {
 });
 
 const server = app.listen(port, "0.0.0.0", () => {
-  console.log(`ProxyBETA listening on port ${port}`);
+  console.log(`VELO listening on port ${port}`);
 });
 
 server.on("upgrade", (req, socket, head) => {
   if (usesBasicAuth() && !isAuthorized(req.headers, username, password)) {
     socket.write(
-      'HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Basic realm="ProxyBETA"\r\nConnection: close\r\n\r\n',
+      'HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Basic realm="VELO"\r\nConnection: close\r\n\r\n',
     );
     socket.destroy();
     return;

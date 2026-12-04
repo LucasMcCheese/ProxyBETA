@@ -1,8 +1,8 @@
 {
-  "name": "proxybeta-private-proxy",
+  "name": "velo-private-proxy",
   "version": "1.0.0",
   "private": true,
-  "description": "Authenticated web proxy backend for ProxyBETA",
+  "description": "Authenticated web proxy backend for VELO",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
