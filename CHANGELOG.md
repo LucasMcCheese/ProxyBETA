@@ -5,13 +5,10 @@
 All notable changes to **VELO** are documented here.
 
 > [!TIP]
-> **What's new:** VELO now has tab cloaking and ad blocker switches in the home page, allowing the user to go full incognito using our proxy.
+> **What's new:** ProxyBETA is now **VELO**—featuring a full Tab Disguise (Cloak Mode) system and a fix for DuckDuckGo's blank search bug.
 
 ---
 ## v1.1.5 — December 4, 2026
-
-> [!TIP]
-> **What's new:** ProxyBETA is now **VELO**—featuring a full Tab Disguise (Cloak Mode) system and a fix for DuckDuckGo's blank search bug.
 
 ### Added
 - **CSP-Safe Inline Favicons:** Implemented inline SVG Data URIs and a `MutationObserver` in `server/navigation-guard.js` so tab disguises stay locked even on sites with strict Content Security Policies.
