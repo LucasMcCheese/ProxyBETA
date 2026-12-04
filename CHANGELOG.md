@@ -9,7 +9,7 @@ All notable changes to **ProxyBETA** are documented here.
 ## v1.1.0 — December 3, 2026 *(Major Update)*
 
 > [!TIP]
-> **What's new:** ProxyBETA now supports continuous multi-search browsing, includes a built-in toggleable ad & tracker blocker, displays custom dark-mode status/error pages, and stays online on heavy sites like CNN.
+> **What's new:** ProxyBETA now has tab cloaking and ad blocker switches in the home page, allowing the user to go full incognito using our proxy.
 
 ### Added
 - **Built-in Ad & Tracker Blocker:** Added `server/adblock.js` with an **ON/OFF** toggle switch right on the launcher homepage.
