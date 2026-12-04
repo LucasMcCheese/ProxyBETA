@@ -4,12 +4,29 @@
 
 All notable changes to **VELO** are documented here.
 
+> [!TIP]
+> **What's new:** VELO now has tab cloaking and ad blocker switches in the home page, allowing the user to go full incognito using our proxy.
+
+---
+## v1.1.5 — December 4, 2026
+
+> [!TIP]
+> **What's new:** ProxyBETA is now **VELO**—featuring a full Tab Disguise (Cloak Mode) system and a fix for DuckDuckGo's blank search bug.
+
+### Added
+- **CSP-Safe Inline Favicons:** Implemented inline SVG Data URIs and a `MutationObserver` in `server/navigation-guard.js` so tab disguises stay locked even on sites with strict Content Security Policies.
+- **Open-Source License:** Added an official `AGPL-3.0` `LICENSE` file to the repository.
+
+### Changed
+- **Project Rebrand:** Renamed the project and repository from `ProxyBETA` to **VELO**.
+- **Search UI Restored:** Kept standard dark-mode `duckduckgo.com` as the search fallback instead of `html.duckduckgo.com`.
+
+### Fixed
+- **DuckDuckGo Blank Search Results (`serp_hidden`):** Fixed `unblocker` dropping trailing query parameters on `307` `__proxy_cookies_to` redirects, restoring search results for queries with Wikipedia disambiguations/parentheses (such as `scratch`, `Python`, and `Java`).
+
 ---
 
 ## v1.1.0 — December 3, 2026 *(Major Update)*
-
-> [!TIP]
-> **What's new:** VELO now has tab cloaking and ad blocker switches in the home page, allowing the user to go full incognito using our proxy.
 
 ### Added
 - **Built-in Ad & Tracker Blocker:** Added `server/adblock.js` with an **ON/OFF** toggle switch right on the launcher homepage.
