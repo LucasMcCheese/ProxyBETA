@@ -7,7 +7,7 @@ All notable changes to **VELO** are documented here.
 > [!TIP]
 > **What's new:** ProxyBETA is now **VELO**—featuring a built-in ad & tracker blocker, Tab Disguise (Cloak Mode), continuous multi-search browsing, custom dark-mode status/error pages, and crash-proof handling on heavy sites.
 
-## v1.1.5 — December 4, 2026 *(Major Update)*
+## v1.1 — December 4, 2026 *(Major Update)*
 
 ### Added
 - **Built-in Ad & Tracker Blocker:** Added `server/adblock.js` with an **ON/OFF** toggle switch right on the launcher homepage.
