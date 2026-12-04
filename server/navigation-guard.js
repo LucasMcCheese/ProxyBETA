@@ -6,15 +6,15 @@ const Unblocker = require("unblocker");
 const CLOAK_PRESETS = {
   classroom: {
     title: "Classes",
-    icon: "https://ssl.gstatic.com/classroom/favicon.png",
+    icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23137333'/%3E%3Crect x='8' y='10' width='32' height='24' rx='3' fill='%23f9ab00'/%3E%3Crect x='11' y='13' width='26' height='18' rx='2' fill='%230d652d'/%3E%3Ccircle cx='24' cy='20' r='3.5' fill='%23fff'/%3E%3Cpath d='M16 30c0-3 3.5-5 8-5s8 2 8 5' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E",
   },
   drive: {
     title: "My Drive - Google Drive",
-    icon: "https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png",
+    icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23FFC107' d='M17 6l14 24H17z'/%3E%3Cpath fill='%234CAF50' d='M31 30l-7 12H10z'/%3E%3Cpath fill='%232196F3' d='M17 6h14l10 18H27z'/%3E%3C/svg%3E",
   },
   canvas: {
     title: "Dashboard",
-    icon: "https://du11hjcvx0uqb.cloudfront.net/dist/images/favicon-e10d657a73.ico",
+    icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='20' fill='%23E02424'/%3E%3Ccircle cx='24' cy='24' r='7' fill='%23FFF'/%3E%3C/svg%3E",
   },
 };
 
@@ -53,14 +53,24 @@ function createGuardScript(prefix) {
         document.title = cloak.title;
       }
 
-      let iconLink = document.querySelector('link[rel*="icon"]');
-      if (!iconLink) {
-        iconLink = document.createElement("link");
-        iconLink.rel = "shortcut icon";
-        document.head.appendChild(iconLink);
-      }
-      if (iconLink.href !== cloak.icon) {
-        iconLink.href = cloak.icon;
+      // Remove existing site favicons so Chrome doesn't prioritize them
+      const existingIcons = document.querySelectorAll('link[rel*="icon"]');
+      let isAlreadySet = false;
+      existingIcons.forEach((el) => {
+        if (el.getAttribute("href") === cloak.icon) {
+          isAlreadySet = true;
+        } else {
+          el.remove();
+        }
+      });
+
+      // Force Chrome to redraw the tab icon
+      if (!isAlreadySet && document.head) {
+        const link = document.createElement("link");
+        link.rel = "icon";
+        link.type = "image/svg+xml";
+        link.href = cloak.icon;
+        document.head.appendChild(link);
       }
     }
 
